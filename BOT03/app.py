@@ -56,7 +56,7 @@ with c3:
     valuation_date = st.date_input("Fecha de análisis", value=date.today())
 notes = st.text_area("Observaciones (remodelaciones, orientación, ampliaciones, vista, etc.)")
 
-st.subheader("2. Comparables")
+st.subheader("3. Comparables")
 st.write("Ingresa observaciones con fuente y fecha. Las filas de demostración son ficticias y deben sustituirse antes de cualquier uso real.")
 demo = pd.DataFrame([
     {"reference":"DEMO A - FICTICIO","property_type":"Casa","commune":"Providencia","basis":"Construida","area_m2":115,"price_uf":7800,"evidence_type":"Venta efectiva","date":"2026-03-10","distance_km":0.5,"source":"Dato ficticio de demostración"},
@@ -72,7 +72,7 @@ else:
 edited = st.data_editor(comps, num_rows="dynamic", use_container_width=True, key="comps")
 st.download_button("Descargar plantilla CSV", demo.to_csv(index=False).encode("utf-8-sig"), "plantilla_comparables_bot03.csv", "text/csv")
 
-st.subheader("3. Ejecutar valorización")
+st.subheader("4. Ejecutar valorización")
 if st.button("Calcular valor comercial", type="primary", use_container_width=True):
     if not address.strip() or not commune.strip():
         st.error("Completa dirección y comuna.")
