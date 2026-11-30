@@ -55,3 +55,7 @@ Consulta `BOT03/METODOLOGIA_VALORIZACION_V1.md` para el protocolo de investigaci
 
 ### Comparabilidad explicable — implementación parcial
 El motor ahora registra factores heurísticos de peso para distancia, superficie, recencia, tipo de evidencia y atributos informados (dormitorios, baños, estacionamientos, bodega, piso, antigüedad, conservación y ascensor). Incluye notas de diferencias e índice de similitud relativo. Estos factores modifican el peso del comparable, no el precio mediante ajustes monetarios inventados. Los coeficientes no están calibrados; validación y backtesting siguen pendientes.
+
+
+## Investigación territorial online (MVP 0.2)
+La interfaz permite investigar puntos de interés alrededor de una propiedad mediante geocodificación Nominatim y consulta Overpass de OpenStreetMap: transporte, educación, salud, comercio/servicios y áreas verdes. La consulta puede exportarse. Los datos comunitarios pueden estar incompletos y no se transforman en ajustes monetarios de precio. La búsqueda de comparables de venta y datos oficiales de plusvalía/transacciones no está automatizada todavía. Respetar las políticas de los servicios OSM y limitar el uso.
