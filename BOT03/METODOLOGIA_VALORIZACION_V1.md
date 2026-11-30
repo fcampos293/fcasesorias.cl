@@ -56,3 +56,7 @@ La aplicación no obtiene automáticamente datos de SII, CBR ni portales; la mue
 
 ### 12. Implementación técnica parcial: factores comparativos explicables
 El motor aplica factores heurísticos de peso (no correcciones monetarias) para diferencias informadas en dormitorios, baños, estacionamientos, bodega, piso, antigüedad, conservación y ascensor. Los datos no informados no reciben penalización. Cada comparable puede mostrar factores de distancia, tamaño, recencia, evidencia y atributos, junto con notas sobre diferencias detectadas y un índice relativo de similitud (0–100 normalizado respecto de la muestra seleccionada). Estos coeficientes son reglas iniciales, no estimaciones empíricas de impacto en precio; deben calibrarse y revisarse antes del uso profesional. No se descuenta ni aumenta UF por atributos sin respaldo de datos.
+
+
+### 13. Investigación territorial online (implementación inicial)
+El MVP 0.2 consulta puntos de interés mediante OpenStreetMap (Nominatim/Overpass), en categorías de transporte, educación, salud, comercio/servicios y áreas verdes, con distancia aproximada y fecha/fuente. Los datos son contextuales y no se traducen automáticamente a ajustes monetarios. No se infiere plusvalía, seguridad, calidad escolar ni ventas cerradas de esta consulta. La disponibilidad, cobertura y precisión de OSM varían. La investigación de mercado de oferta, compraventas verificadas, plusvalía y proyectos públicos sigue siendo una fase posterior.
