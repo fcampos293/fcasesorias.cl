@@ -59,3 +59,18 @@ El motor ahora registra factores heurísticos de peso para distancia, superficie
 
 ## Investigación territorial online (MVP 0.2)
 La interfaz permite investigar puntos de interés alrededor de una propiedad mediante geocodificación Nominatim y consulta Overpass de OpenStreetMap: transporte, educación, salud, comercio/servicios y áreas verdes. La consulta puede exportarse. Los datos comunitarios pueden estar incompletos y no se transforman en ajustes monetarios de precio. La búsqueda de comparables de venta y datos oficiales de plusvalía/transacciones no está automatizada todavía. Respetar las políticas de los servicios OSM y limitar el uso.
+
+## Estado de implementación (actualización 2026-12-09)
+
+- La interfaz incorpora investigación territorial contextual mediante OpenStreetMap/Overpass, con radio configurable y exportación CSV/JSON.
+- El motor conserva explicaciones de diferencias entre el inmueble objetivo y cada comparable, además de factores de similitud.
+- La interfaz solicita atributos físicos del inmueble objetivo para alimentar el análisis de comparabilidad.
+- La plantilla de comparables es vacía: no se utilizan observaciones ficticias para valorizar.
+- Para calcular, cada comparable debe tener una fuente y una URL HTTP/HTTPS verificable.
+- El CI corrigió la ruta de importación y el run #48 terminó exitosamente con las pruebas actuales del motor y territorio. El run #50 también terminó exitosamente.
+- Los cambios posteriores de la interfaz (plantilla vacía y validación de fuente/URL) están incorporados en la rama, pero requieren una nueva ejecución de CI.
+- No hay integración automática de portales inmobiliarios ni despliegue en producción confirmado.
+
+### Límites vigentes
+
+La investigación territorial es contextual y depende de la cobertura comunitaria de OpenStreetMap. El motor de venta utiliza ponderaciones heurísticas aún no calibradas con cierres históricos; no debe presentarse como modelo estadístico validado. Las ofertas publicadas no equivalen a transacciones efectivas.
