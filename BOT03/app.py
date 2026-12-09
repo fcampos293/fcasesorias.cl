@@ -158,3 +158,39 @@ Estimación automatizada de apoyo comercial basada en los datos ingresados. No c
 
 st.divider()
 st.caption("BOT 03 · FC INMOBILIARIOS · MVP 0.1 · No conectado todavía a proveedores externos.")
+
+st.divider()
+st.header("6. Investigación territorial online")
+st.caption("Consulta contextual de equipamiento y servicios próximos mediante OpenStreetMap. No constituye evidencia directa de precio ni genera ajustes monetarios.")
+with st.expander("Investigar entorno de la propiedad", expanded=False):
+    radius_m = st.select_slider("Radio de investigación", options=[500, 750, 1000, 1500, 2000, 3000], value=1500, format_func=lambda x: f"{x:,} m")
+    st.write("Se buscarán puntos de transporte, educación, salud, comercio/servicios y áreas verdes.")
+    if st.button("Investigar entorno en línea", key="bot03_research_territory"):
+        try:
+            from territory_research import geocode_address, research_territory
+            lat_value = float(latitude) if latitude.strip() else None
+            lon_value = float(longitude) if longitude.strip() else None
+            if lat_value is None or lon_value is None:
+                geocoded = geocode_address(address, commune, region)
+                if not geocoded:
+                    st.error("No fue posible geocodificar la dirección. Revisa dirección, comuna y región o ingresa coordenadas.")
+                    st.stop()
+                lat_value, lon_value = geocoded["latitude"], geocoded["longitude"]
+                st.info(f"Ubicación aproximada identificada: {geocoded['display_name']}")
+            territory = research_territory(lat_value, lon_value, radius_m=radius_m)
+            st.session_state["bot03_territory"] = territory
+            st.success(f"Investigación completada. {len(territory['places'])} puntos identificados dentro del radio consultado.")
+        except Exception as exc:
+            st.error(f"No fue posible completar la investigación territorial: {exc}")
+    if "bot03_territory" in st.session_state:
+        territory = st.session_state["bot03_territory"]
+        st.caption(f"Fuente: {territory['source']} · Consulta: {territory['date']} · Radio: {territory['radius_m']} m")
+        summary_rows = [{"Categoría": k, "Cantidad": v["count"], "Más cercano": v["nearest_name"] or "No identificado", "Distancia (km)": v["nearest_km"]} for k, v in territory["summary"].items()]
+        st.dataframe(pd.DataFrame(summary_rows), use_container_width=True, hide_index=True)
+        places = pd.DataFrame(territory["places"])
+        if not places.empty:
+            st.dataframe(places[["category", "name", "distance_km", "latitude", "longitude"]], use_container_width=True, hide_index=True)
+            st.download_button("Descargar puntos de interés CSV", places.to_csv(index=False).encode("utf-8-sig"), "bot03_puntos_interes.csv", "text/csv")
+        st.download_button("Descargar investigación territorial JSON", __import__("json").dumps(territory, ensure_ascii=False, indent=2), "bot03_investigacion_territorial.json", "application/json")
+        for limitation in territory["limitations"]:
+            st.caption("Limitación: " + limitation)
