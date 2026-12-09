@@ -79,6 +79,12 @@ if st.button("Calcular valor comercial", type="primary", use_container_width=Tru
         st.error("Completa dirección y comuna.")
     elif area <= 0:
         st.error("La superficie objetivo debe ser mayor que cero.")
+    elif edited.empty:
+        st.error("Carga al menos un comparable real antes de ejecutar la valorización.")
+    elif not {"source","source_url"}.issubset(edited.columns):
+        st.error("Cada comparable debe incluir source y source_url para mantener trazabilidad.")
+    elif edited["source"].fillna("").astype(str).str.strip().eq("").any() or not edited["source_url"].fillna("").astype(str).str.match(r"^https?://", case=False).all():
+        st.error("Completa la fuente y una URL verificable (http/https) en todos los comparables.")
     else:
         target = {"property_type":property_type,"commune":commune,"basis":basis,"area_m2":area,"bedrooms":bedrooms,"bathrooms":bathrooms,"parking":parking,"age":age,"condition":condition}
         try:
