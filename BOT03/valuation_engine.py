@@ -68,15 +68,20 @@ def estimate_value(target:dict,comparables:pd.DataFrame,max_age_days:int=365)->V
             if pd.isna(row.latitude) or pd.isna(row.longitude):return np.nan
             return haversine_km(target["latitude"],target["longitude"],row.latitude,row.longitude)
         df["distance_km"]=df.apply(dist,axis=1)
+    attribute_results=df.apply(lambda row: _attribute_similarity(target,row),axis=1)
+    df["attribute_similarity_factor"]=[item[0] for item in attribute_results]
+    df["comparison_notes"]=["; ".join(item[1]) if item[1] else "Sin diferencias identificadas o datos no informados" for item in attribute_results]
     def weight(row):
         dw=math.exp(-float(row.distance_km)/2) if pd.notna(row.distance_km) else .65
         ratio=min(area,float(row.area_m2))/max(area,float(row.area_m2));sw=max(.15,ratio**1.5);days=max(0,(today-row.date.normalize()).days);rw=math.exp(-days/240)
         ev=_norm(row.evidence_type);ew=1.0 if ev in EFFECTIVE_SALE_TYPES else (.70 if ev in LISTING_TYPES else .35)
-        af,notes=_attribute_similarity(target,row)
-        row["attribute_similarity_factor"]=af;row["comparison_notes"]="; ".join(notes) if notes else "Sin diferencias identificadas o datos no informados"
-        row["distance_weight_factor"]=dw;row["size_similarity_factor"]=sw;row["recency_weight_factor"]=rw;row["evidence_weight_factor"]=ew
-        return max(.001,dw*sw*rw*ew*af)
-    df["weight"]=df.apply(weight,axis=1);df["similarity_score"]=np.clip(df.weight/max(float(df.weight.max()),.001)*100,0,100).round(1)
+        return max(.001,dw*sw*rw*ew*float(row["attribute_similarity_factor"]))
+    df["weight"]=df.apply(weight,axis=1)
+    df["distance_weight_factor"]=df.apply(lambda row: math.exp(-float(row.distance_km)/2) if pd.notna(row.distance_km) else .65,axis=1)
+    df["size_similarity_factor"]=df.apply(lambda row: max(.15,(min(area,float(row.area_m2))/max(area,float(row.area_m2)))**1.5),axis=1)
+    df["recency_weight_factor"]=df.date.apply(lambda d: math.exp(-max(0,(today-d.normalize()).days)/240))
+    df["evidence_weight_factor"]=df.evidence_type.apply(lambda x: 1.0 if _norm(x) in EFFECTIVE_SALE_TYPES else (.70 if _norm(x) in LISTING_TYPES else .35))
+    df["similarity_score"]=np.clip(df.weight/max(float(df.weight.max()),.001)*100,0,100).round(1)
     q1,q3=df.unit_uf_m2.quantile([.25,.75]);iqr=q3-q1;excluded=0
     if iqr>0:
         lo,hi=q1-1.5*iqr,q3+1.5*iqr;excluded=int(((df.unit_uf_m2<lo)|(df.unit_uf_m2>hi)).sum());df=df[(df.unit_uf_m2>=lo)&(df.unit_uf_m2<=hi)].copy()
