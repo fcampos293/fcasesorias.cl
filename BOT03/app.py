@@ -78,8 +78,10 @@ if st.button("Calcular valor comercial", type="primary", use_container_width=Tru
         st.error("Completa dirección y comuna.")
     elif area <= 0:
         st.error("La superficie objetivo debe ser mayor que cero.")
+    elif not uploaded and edited.get("source", pd.Series(dtype=str)).astype(str).str.contains("Dato ficticio de demostración", case=False, na=False).any():
+        st.error("Reemplaza los comparables ficticios por ofertas o transacciones reales con fuente y fecha antes de calcular.")
     else:
-        target = {"property_type":property_type,"commune":commune,"basis":basis,"area_m2":area}
+        target = {"property_type":property_type,"commune":commune,"basis":basis,"area_m2":area,"bedrooms":bedrooms,"bathrooms":bathrooms,"parking":parking,"age":age,"condition":condition}
         try:
             if latitude.strip() and longitude.strip():
                 target["latitude"] = float(latitude)
