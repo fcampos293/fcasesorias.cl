@@ -7,6 +7,8 @@ from math import exp, isfinite
 from statistics import median
 from typing import Any, Iterable
 
+from rental_evidence_classifier import classify_rental_evidence
+
 
 @dataclass
 class RentalValuation:
@@ -67,7 +69,7 @@ def _weight(target: dict[str, Any], comp: dict[str, Any], today: date) -> float:
     age_days = max(0, (today - observed).days) if observed else 365
     recency = exp(-age_days / 120)
     evidence = _norm(comp.get("evidence_type"))
-    evidence_factor = 1.0 if evidence in {"lease_verified", "contrato_verificado", "arriendo_cerrado"} else 0.75
+    evidence_factor = 1.0 if evidence == "verified_lease" else 0.75
     similarity = 1.0
     for field in ("bedrooms", "bathrooms", "parking", "furnished"):
         a, b = target.get(field), comp.get(field)
@@ -120,9 +122,13 @@ def estimate_rent(
         if c.get("currency", "CLP") != "CLP" or c.get("period", "monthly") != "monthly":
             contextual += 1
             continue
+        evidence_class = classify_rental_evidence(c.get("evidence_type"))
+        if evidence_class not in {"verified_lease", "active_listing"}:
+            contextual += 1
+            continue
         c["observed_date"] = observed.isoformat()
         c["rent_clp_m2_month"] = rent / comp_area
-        c["evidence_type"] = _norm(c.get("evidence_type"))
+        c["evidence_type"] = evidence_class
         valid.append(c)
 
     if not valid:
@@ -151,7 +157,7 @@ def estimate_rent(
         warnings.append(f"Muestra reducida: {len(chosen)} comparable(s); estimación de baja confianza.")
     if chosen_tier == "Misma comuna (contextual)":
         warnings.append("Se amplió a la comuna; las referencias pueden no representar el mismo microsector.")
-    if not any(c["evidence_type"] in {"lease_verified", "contrato_verificado", "arriendo_cerrado"} for c in chosen):
+    if not any(c["evidence_type"] == "verified_lease" for c in chosen):
         warnings.append("La muestra contiene solo precios solicitados; no representa cánones de contratos cerrados.")
 
     # De-duplicate by stable listing/property ID, falling back to canonical URL.
@@ -169,8 +175,8 @@ def estimate_rent(
     low_unit = _weighted_quantile(values, weights, .25)
     high_unit = _weighted_quantile(values, weights, .75)
     central, low, high = unit * area, low_unit * area, high_unit * area
-    lease_count = sum(c["evidence_type"] in {"lease_verified", "contrato_verificado", "arriendo_cerrado"} for c in chosen)
-    listing_count = sum(c["evidence_type"] in {"active_listing", "aviso_activo", "oferta_publicada"} for c in chosen)
+    lease_count = sum(c["evidence_type"] == "verified_lease" for c in chosen)
+    listing_count = sum(c["evidence_type"] == "active_listing" for c in chosen)
     spread = (high - low) / central if central else 1
     confidence = "Alta" if len(chosen) >= 8 and lease_count >= 4 and spread <= .25 else (
         "Media" if len(chosen) >= 5 and spread <= .40 else "Baja")
