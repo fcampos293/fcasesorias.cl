@@ -58,19 +58,20 @@ notes = st.text_area("Observaciones (remodelaciones, orientación, ampliaciones,
 
 st.subheader("3. Comparables")
 st.write("Ingresa observaciones con fuente y fecha. Las filas de demostración son ficticias y deben sustituirse antes de cualquier uso real.")
-demo = pd.DataFrame([
-    {"reference":"DEMO A - FICTICIO","property_type":"Casa","commune":"Providencia","basis":"Construida","area_m2":115,"price_uf":7800,"evidence_type":"Venta efectiva","date":"2026-03-10","distance_km":0.5,"source":"Dato ficticio de demostración"},
-    {"reference":"DEMO B - FICTICIO","property_type":"Casa","commune":"Providencia","basis":"Construida","area_m2":120,"price_uf":8200,"evidence_type":"Venta efectiva","date":"2026-04-20","distance_km":0.8,"source":"Dato ficticio de demostración"},
-    {"reference":"DEMO C - FICTICIO","property_type":"Casa","commune":"Providencia","basis":"Construida","area_m2":118,"price_uf":8500,"evidence_type":"Oferta publicada","date":"2026-05-01","distance_km":0.4,"source":"Dato ficticio de demostración"},
+template = pd.DataFrame(columns=[
+    "reference","property_type","commune","basis","area_m2","price_uf",
+    "evidence_type","date","distance_km","latitude","longitude",
+    "bedrooms","bathrooms","parking","storage","floor","age","condition",
+    "elevator","source","source_url"
 ])
 uploaded = st.file_uploader("Cargar comparables CSV", type=["csv"])
 if uploaded:
     comps = pd.read_csv(uploaded)
 else:
-    comps = demo
-    st.info("Estás viendo comparables ficticios. No representan propiedades ni transacciones reales.")
+    comps = template
+    st.info("No hay comparables cargados. Ingresa ofertas o transacciones reales con fecha y fuente; no se utilizarán datos ficticios.")
 edited = st.data_editor(comps, num_rows="dynamic", use_container_width=True, key="comps")
-st.download_button("Descargar plantilla CSV", demo.to_csv(index=False).encode("utf-8-sig"), "plantilla_comparables_bot03.csv", "text/csv")
+st.download_button("Descargar plantilla CSV vacía", template.to_csv(index=False).encode("utf-8-sig"), "plantilla_comparables_bot03.csv", "text/csv")
 
 st.subheader("4. Ejecutar valorización")
 if st.button("Calcular valor comercial", type="primary", use_container_width=True):
@@ -78,8 +79,6 @@ if st.button("Calcular valor comercial", type="primary", use_container_width=Tru
         st.error("Completa dirección y comuna.")
     elif area <= 0:
         st.error("La superficie objetivo debe ser mayor que cero.")
-    elif not uploaded and edited.get("source", pd.Series(dtype=str)).astype(str).str.contains("Dato ficticio de demostración", case=False, na=False).any():
-        st.error("Reemplaza los comparables ficticios por ofertas o transacciones reales con fuente y fecha antes de calcular.")
     else:
         target = {"property_type":property_type,"commune":commune,"basis":basis,"area_m2":area,"bedrooms":bedrooms,"bathrooms":bathrooms,"parking":parking,"age":age,"condition":condition}
         try:
